@@ -14,7 +14,7 @@ from cryptography.fernet import Fernet
 
 ROOT = Path(__file__).resolve().parent
 FILES = ["bot.py", "forecast.py", "llm.py", "wxkit.py", "sandbox.py", "agro.py", "farmx.py", "outlook.py", "requirements-app.txt"]
-DIRS = ["fonts"]
+DIRS = ["fonts", "assets"]
 
 
 def main():
