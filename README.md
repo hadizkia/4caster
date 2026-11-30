@@ -9,6 +9,11 @@ A Telegram bot that draws weather-forecast maps and charts on request, running e
   soil conditions, degree-days, chill portions, frost-protection advice by growth stage, disease infection risk,
   insect degree-day timing, an irrigation scheduler (FAO-56 water balance), livestock heat stress, dust and
   thunderstorm warnings, 6-week and 6-month outlooks, rainfall versus normal, and daily alerts.
+- Air pollution: the potential for pollutants to build up from the weather (ventilation index = mixing-layer
+  height x wind speed, plus rain), and the CAMS air-quality index.
+- Regional reports: a multi-page PDF with a page per region and its main cities (14 days), and a summary page.
+- Every output image carries the channel logo. When new code is pushed, the running bot hands over to a fresh run
+  within a couple of minutes.
 - Every 5 minutes the workflow checks the bot for new messages and answers them; once a day it refreshes the
   model data. State and data live in the Actions cache; the state is encrypted.
 - Only users approved by the admin can use the bot.
