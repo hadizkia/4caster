@@ -26,7 +26,7 @@ from cryptography.fernet import Fernet
 
 ROOT = Path(__file__).resolve().parent
 FILES = ["bot.py", "forecast.py", "llm.py", "wxkit.py", "sandbox.py", "agro.py", "farmx.py", "outlook.py", "airq.py",
-         "provinces.py", "requirements-app.txt", "NOTES.md", "EDITING.md"]
+         "provinces.py", "obs.py", "stations.py", "requirements-app.txt", "NOTES.md", "EDITING.md"]
 DIRS = ["fonts", "assets"]
 BUNDLE, KEYFILE, BASE = ROOT / "bundle.bin", ROOT / "bundle.key", ROOT / ".bundle_base"
 

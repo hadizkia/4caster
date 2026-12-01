@@ -11,6 +11,8 @@ A Telegram bot that draws weather-forecast maps and charts on request, running e
   thunderstorm warnings, 6-week and 6-month outlooks, rainfall versus normal, and daily alerts.
 - Air pollution: the potential for pollutants to build up from the weather (ventilation index = mixing-layer
   height x wind speed, plus rain), and the CAMS air-quality index.
+- Station observations: measured weather from the synoptic network (WMO SYNOP reports via OGIMET): latest
+  conditions, past days and any date since 2000, as maps, a city table and text.
 - Regional reports: a multi-page PDF with a page per region and its main cities (14 days), and a summary page.
 - Every output image carries the channel logo. When new code is pushed, the running bot hands over to a fresh run
   within a couple of minutes.
