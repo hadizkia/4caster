@@ -21,6 +21,11 @@ A Telegram bot that draws weather-forecast maps and charts on request, running e
 The application code and assets are kept in an encrypted bundle (`bundle.bin`), unpacked at run time by `run.py`
 with the `BUNDLE_KEY` secret. `pack.py` builds the bundle.
 
+## Editing (collaborators)
+Get `bundle.key` from the admin (never commit it), then: `git pull` → `python pack.py unpack` → edit →
+`python pack.py` → commit `bundle.bin` → push. The running bot switches to the new code within a few minutes.
+`python pack.py status` shows what differs. One editor at a time: the bundle cannot be merged.
+
 ## Secrets
 `TELEGRAM_BOT_TOKEN`, `ADMIN_ID`, `ALLOWED_IDS` (comma list, may be empty), `STATE_KEY` (random string),
 `LLM_API_KEY`, `BUNDLE_KEY`. Optional repository variable `LLM_MODELS`.
