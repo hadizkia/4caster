@@ -13,6 +13,8 @@ A Telegram bot that draws weather-forecast maps and charts on request, running e
   height x wind speed, plus rain), and the CAMS air-quality index.
 - Station observations: measured weather from the synoptic network (WMO SYNOP reports via OGIMET): latest
   conditions, past days and any date since 2000, as maps, a city table and text.
+- Satellite now-casting: rain areas from EUMETSAT H-SAF H63 (every 15 minutes) with the stations reporting
+  rain, snow or thunder on top, a 3-hour animation, and dust / infrared / natural-colour images.
 - Regional reports: a multi-page PDF with a page per region and its main cities (14 days), and a summary page.
 - Every output image carries the channel logo. When new code is pushed, the running bot hands over to a fresh run
   within a couple of minutes.
