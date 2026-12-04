@@ -111,6 +111,17 @@ jobs:
           key: wxdata-${{ github.run_id }}
           restore-keys: wxdata-
 
+      - name: Restore station and outlook data
+        if: steps.peek.outputs.go == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/obs
+            cache/longrange
+            cache/climate
+          key: extdata-${{ github.run_id }}
+          restore-keys: extdata-
+
       - name: Map shapes
         if: steps.peek.outputs.go == 'true'
         uses: actions/cache@v4
@@ -150,13 +161,23 @@ jobs:
           path: cache/runs
           key: wxdata-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Save station and outlook data
+        if: always() && steps.peek.outputs.go == 'true' && hashFiles('cache/.extdata_changed') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            cache/obs
+            cache/longrange
+            cache/climate
+          key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Tidy caches, keep the schedule alive
         if: always() && steps.peek.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          for spec in state-:3 wxdata-:2 daily-:3; do
+          for spec in state-:3 wxdata-:2 daily-:3 extdata-:2; do
             prefix=${spec%%:*}; keep=${spec##*:}
             gh cache list --key "$prefix" --sort created_at --order desc --limit 100 --json id -q '.[].id' \
               | tail -n +$((keep + 1)) | xargs -r -n1 gh cache delete || true
