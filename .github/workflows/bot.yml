@@ -119,6 +119,7 @@ jobs:
             cache/obs
             cache/longrange
             cache/climate
+            cache/aqi
           key: extdata-${{ github.run_id }}
           restore-keys: extdata-
 
@@ -169,6 +170,7 @@ jobs:
             cache/obs
             cache/longrange
             cache/climate
+            cache/aqi
           key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tidy caches, keep the schedule alive
