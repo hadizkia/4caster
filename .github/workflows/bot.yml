@@ -200,11 +200,20 @@ jobs:
         run: |
           # GitHub's scheduler is unreliable (it can skip hours), so every run makes sure one follow-up check
           # is waiting; the concurrency group keeps it to one at a time.
-          waiting=0
-          for st in queued pending waiting requested; do
-            n=$(gh run list --workflow bot.yml --status "$st" --json databaseId -q 'length' 2>/dev/null || echo 0)
-            waiting=$(( waiting + n ))
-          done
+          count_waiting() {
+            local total=0 n st
+            for st in queued pending waiting requested; do
+              n=$(gh run list --workflow bot.yml --status "$st" --json databaseId -q 'length' 2>/dev/null || echo 0)
+              total=$(( total + n ))
+            done
+            echo "$total"
+          }
+          waiting=$(count_waiting)
+          if [ "$waiting" -gt 0 ]; then
+            # a queued run can still be dropped by GitHub (seen 2026-12-08: the chain stopped for 2 h), so look again
+            sleep 60
+            waiting=$(count_waiting)
+          fi
           if [ "$waiting" -eq 0 ]; then
             # never hand over faster than every 3 minutes (protects against a fast failure loop)
             started=$(gh run view "$GITHUB_RUN_ID" --json createdAt -q .createdAt)
