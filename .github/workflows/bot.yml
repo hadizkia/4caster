@@ -122,6 +122,9 @@ jobs:
             cache/aqi
             cache/drought
             cache/snowsat
+            cache/satghg
+            cache/s5p
+            cache/waterbody
           key: extdata-${{ github.run_id }}
           restore-keys: extdata-
 
@@ -175,6 +178,9 @@ jobs:
             cache/aqi
             cache/drought
             cache/snowsat
+            cache/satghg
+            cache/s5p
+            cache/waterbody
           key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tidy caches, keep the schedule alive
