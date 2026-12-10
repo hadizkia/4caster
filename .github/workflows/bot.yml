@@ -125,6 +125,8 @@ jobs:
             cache/satghg
             cache/s5p
             cache/waterbody
+            cache/landuse
+            cache/mtnsea
           key: extdata-${{ github.run_id }}
           restore-keys: extdata-
 
@@ -181,6 +183,8 @@ jobs:
             cache/satghg
             cache/s5p
             cache/waterbody
+            cache/landuse
+            cache/mtnsea
           key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tidy caches, keep the schedule alive
