@@ -232,10 +232,19 @@ jobs:
           fi
           if [ "$waiting" -eq 0 ]; then
             # never hand over faster than every 3 minutes (protects against a fast failure loop)
-            started=$(gh run view "$GITHUB_RUN_ID" --json createdAt -q .createdAt)
-            age=$(( $(date +%s) - $(date -d "$started" +%s) ))
-            [ "$age" -lt 180 ] && sleep $(( 180 - age ))
-            echo "starting the next check"; gh workflow run bot.yml -f task=poll -f chain=1
+            started=$(gh run view "$GITHUB_RUN_ID" --json createdAt -q .createdAt 2>/dev/null || true)
+            if [ -n "$started" ]; then
+              age=$(( $(date +%s) - $(date -d "$started" +%s) ))
+              [ "$age" -lt 180 ] && sleep $(( 180 - age ))
+            fi
+            # one GitHub API error here used to end the chain (2026-12-11: a 504 stopped the bot for 6 h), so retry;
+            # --ref main skips the default-branch lookup that failed
+            echo "starting the next check"
+            for try in 1 2 3 4 5 6 7 8; do
+              if gh workflow run bot.yml --ref main -f task=poll -f chain=1; then exit 0; fi
+              echo "hand-over failed (try $try), retrying"; sleep $(( 15 * try ))
+            done
+            echo "::error::could not queue the next check"; exit 1
           else
             echo "a check is already waiting"
           fi
