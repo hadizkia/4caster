@@ -127,6 +127,7 @@ jobs:
             cache/waterbody
             cache/landuse
             cache/mtnsea
+            cache/nightlight
           key: extdata-${{ github.run_id }}
           restore-keys: extdata-
 
@@ -185,6 +186,7 @@ jobs:
             cache/waterbody
             cache/landuse
             cache/mtnsea
+            cache/nightlight
           key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tidy caches, keep the schedule alive
