@@ -2,7 +2,8 @@
 
 bundle.bin is a zip of the application, encrypted with Fernet; the key comes from the BUNDLE_KEY secret (or a local
 bundle.key file). The archive is unpacked into a private temporary directory and bot.py is run from there with
-the given arguments, e.g. `python run.py poll` or `python run.py refresh`.
+the given arguments, e.g. `python run.py poll` or `python run.py refresh`. `python run.py --script NAME.py ARGS`
+runs another script of the bundle instead (its output is the caller's business: keep public job logs neutral).
 """
 from __future__ import annotations
 
@@ -49,9 +50,14 @@ def main():
             notify_admin("dependency install failed:\n" + r.stderr[-3000:])
             sys.exit(1)
     os.environ.setdefault("WX_WORK", str(HERE / "cache"))
-    sys.argv = [str(app / "bot.py"), *sys.argv[1:]]
+    args = sys.argv[1:]
+    script = "bot.py"
+    if args[:1] == ["--script"] and len(args) > 1 and not Path(args[1]).is_absolute() and ".." not in args[1]:
+        script, args = args[1], args[2:]
+    sys.path.insert(0, str(app))
+    sys.argv = [str(app / script), *args]
     try:
-        runpy.run_path(str(app / "bot.py"), run_name="__main__")
+        runpy.run_path(str(app / script), run_name="__main__")
     except SystemExit:
         raise
     except BaseException as e:

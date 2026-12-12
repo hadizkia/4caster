@@ -199,7 +199,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          for spec in state-:3 wxdata-:2 daily-:3 extdata-:2; do
+          for spec in state-:3 wxdata-:2 daily-:3 extdata-:2 sweep-:2; do
             prefix=${spec%%:*}; keep=${spec##*:}
             gh cache list --key "$prefix" --sort created_at --order desc --limit 100 --json id -q '.[].id' \
               | tail -n +$((keep + 1)) | xargs -r -n1 gh cache delete || true
@@ -218,6 +218,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # the hourly station sweep: start it when its schedule has been quiet for over 70 minutes
+          last=$(gh run list --workflow sweep.yml -L 1 --json createdAt -q '.[0].createdAt' 2>/dev/null || true)
+          if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 4200 ]; then
+            gh workflow run sweep.yml --ref main >/dev/null 2>&1 && echo "station sweep started" || true
+          fi
           # GitHub's scheduler is unreliable (it can skip hours), so every run makes sure one follow-up check
           # is waiting; the concurrency group keeps it to one at a time.
           count_waiting() {

@@ -26,7 +26,7 @@ from cryptography.fernet import Fernet
 
 ROOT = Path(__file__).resolve().parent
 FILES = ["bot.py", "forecast.py", "llm.py", "wxkit.py", "sandbox.py", "agro.py", "farmx.py", "outlook.py", "airq.py",
-         "provinces.py", "obs.py", "stations.py", "sat.py", "climate.py", "longrange.py", "rainfed.py", "aqi.py", "hazards.py", "satpol.py", "aqi_card.py", "fires.py", "srcmap.py", "ipcc.py", "sounding.py", "dust.py", "drought.py", "oilspill.py", "snowsat.py", "satghg.py", "s5p.py", "dustsat.py", "windobs.py", "airreport.py", "waterbody.py", "landuse.py", "mtnsea.py", "nightlight.py", "searise.py", "airqc.py", "verif.py", "flood.py", "requirements-app.txt", "NOTES.md", "EDITING.md"]
+         "provinces.py", "obs.py", "stations.py", "sat.py", "climate.py", "longrange.py", "rainfed.py", "aqi.py", "hazards.py", "satpol.py", "aqi_card.py", "fires.py", "srcmap.py", "ipcc.py", "sounding.py", "dust.py", "drought.py", "oilspill.py", "snowsat.py", "satghg.py", "s5p.py", "dustsat.py", "windobs.py", "airreport.py", "waterbody.py", "landuse.py", "mtnsea.py", "nightlight.py", "searise.py", "airqc.py", "verif.py", "flood.py", "aqi_fetch.py", "requirements-app.txt", "NOTES.md", "EDITING.md"]
 DIRS = ["fonts", "assets"]
 BUNDLE, KEYFILE, BASE = ROOT / "bundle.bin", ROOT / "bundle.key", ROOT / ".bundle_base"
 
