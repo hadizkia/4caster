@@ -131,6 +131,10 @@ jobs:
             cache/nightlight
             cache/verif
             cache/flood
+            cache/heatstress
+            cache/firerisk
+            cache/fueloil
+            cache/vegetation
           key: extdata-${{ github.run_id }}
           restore-keys: extdata-
 
@@ -192,6 +196,10 @@ jobs:
             cache/nightlight
             cache/verif
             cache/flood
+            cache/heatstress
+            cache/firerisk
+            cache/fueloil
+            cache/vegetation
           key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tidy caches, keep the schedule alive
