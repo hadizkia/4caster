@@ -53,6 +53,11 @@ def _local_files() -> list[str]:
     names = [f for f in FILES if (ROOT / f).exists()]
     for d in DIRS:
         names += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / d).rglob("*")) if p.is_file()]
+    if BUNDLE.exists() and KEYFILE.exists():  # files added to the bundle elsewhere (the development jobs) stay in it
+        try:
+            names += [n for n in _bundle_files() if n not in names and (ROOT / n).exists()]
+        except Exception:
+            pass
     return names
 
 

@@ -40,6 +40,7 @@ jobs:
       STATE_KEY: ${{ secrets.STATE_KEY }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
       BUNDLE_KEY: ${{ secrets.BUNDLE_KEY }}
+      DEV_REPO_KEY: ${{ secrets.DEV_REPO_KEY }}
       LLM_MODELS: ${{ vars.LLM_MODELS }}
       WX_WORK: ${{ github.workspace }}/cache
       CARTOPY_DATA_DIR: /tmp/cartopy
