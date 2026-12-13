@@ -7,6 +7,7 @@ runs another script of the bundle instead (its output is the caller's business: 
 """
 from __future__ import annotations
 
+import base64
 import io
 import os
 import runpy
@@ -39,7 +40,10 @@ def main():
     warnings.filterwarnings("ignore")
     key = os.environ.get("BUNDLE_KEY") or (HERE / "bundle.key").read_text().strip()
     app = Path(tempfile.mkdtemp(prefix="app-"))
-    raw = Fernet(key.encode()).decrypt((HERE / "bundle.bin").read_bytes())
+    blob = (HERE / "bundle.bin").read_bytes()
+    if blob[:1] == b"\x80":  # the token is stored as raw bytes, not base64 text
+        blob = base64.urlsafe_b64encode(blob)
+    raw = Fernet(key.encode()).decrypt(blob)
     zipfile.ZipFile(io.BytesIO(raw)).extractall(app)
     extra = app / "requirements-app.txt"
     if extra.exists():

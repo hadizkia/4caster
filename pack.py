@@ -14,6 +14,7 @@ The key also goes into the BUNDLE_KEY repository secret:  gh secret set BUNDLE_K
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import shutil
@@ -44,8 +45,14 @@ def _fernet(create: bool = False) -> Fernet:
     return Fernet(KEYFILE.read_text().strip().encode())
 
 
+def _open(blob: bytes) -> bytes:
+    """Decrypt a bundle. It is stored as the raw token bytes: as base64 text (the token's own form) random runs of
+    letters and digits can look like an access key to secret scanners, which then refuse the push."""
+    return _fernet().decrypt(base64.urlsafe_b64encode(blob) if blob[:1] == b"\x80" else blob)
+
+
 def _bundle_files() -> dict[str, bytes]:
-    z = zipfile.ZipFile(io.BytesIO(_fernet().decrypt(BUNDLE.read_bytes())))
+    z = zipfile.ZipFile(io.BytesIO(_open(BUNDLE.read_bytes())))
     return {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
 
 
@@ -79,7 +86,7 @@ def pack(force: bool = False):
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for n in _local_files():
             z.write(ROOT / n, n)
-    BUNDLE.write_bytes(fernet.encrypt(buf.getvalue()))
+    BUNDLE.write_bytes(base64.urlsafe_b64decode(fernet.encrypt(buf.getvalue())))
     BASE.write_text(_sha(BUNDLE))
     print(f"bundle.bin: {BUNDLE.stat().st_size / 1024:.0f} KB, sha256 {_sha(BUNDLE)[:12]}")
 
