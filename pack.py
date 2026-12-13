@@ -27,7 +27,7 @@ from cryptography.fernet import Fernet
 ROOT = Path(__file__).resolve().parent
 FILES = ["bot.py", "forecast.py", "llm.py", "wxkit.py", "sandbox.py", "agro.py", "farmx.py", "outlook.py", "airq.py",
          "provinces.py", "obs.py", "stations.py", "sat.py", "climate.py", "longrange.py", "rainfed.py", "aqi.py", "hazards.py", "satpol.py", "aqi_card.py", "fires.py", "srcmap.py", "ipcc.py", "sounding.py", "dust.py", "drought.py", "oilspill.py", "snowsat.py", "satghg.py", "s5p.py", "dustsat.py", "windobs.py", "airreport.py", "waterbody.py", "landuse.py", "mtnsea.py", "nightlight.py", "searise.py", "airqc.py", "verif.py", "flood.py", "aqi_fetch.py", "requirements-app.txt", "NOTES.md", "EDITING.md", "heatstress.py", "firerisk.py", "fueloil.py", "vegetation.py", "convection.py"]
-DIRS = ["fonts", "assets"]
+DIRS = ["fonts", "assets", "plugins"]
 BUNDLE, KEYFILE, BASE = ROOT / "bundle.bin", ROOT / "bundle.key", ROOT / ".bundle_base"
 
 
@@ -52,7 +52,8 @@ def _bundle_files() -> dict[str, bytes]:
 def _local_files() -> list[str]:
     names = [f for f in FILES if (ROOT / f).exists()]
     for d in DIRS:
-        names += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / d).rglob("*")) if p.is_file()]
+        names += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / d).rglob("*"))
+                  if p.is_file() and "__pycache__" not in p.parts]
     if BUNDLE.exists() and KEYFILE.exists():  # files added to the bundle elsewhere (the development jobs) stay in it
         try:
             names += [n for n in _bundle_files() if n not in names and (ROOT / n).exists()]

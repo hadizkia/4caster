@@ -136,6 +136,7 @@ jobs:
             cache/fueloil
             cache/vegetation
             cache/convection
+            cache/plugins
           key: extdata-${{ github.run_id }}
           restore-keys: extdata-
 
@@ -202,6 +203,7 @@ jobs:
             cache/fueloil
             cache/vegetation
             cache/convection
+            cache/plugins
           key: extdata-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Tidy caches, keep the schedule alive
