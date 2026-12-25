@@ -1,0 +1,69 @@
+name: station sweep
+
+# Hourly: read the public station readings with the sweep account and hand them to the bot. The detailed output
+# stays on the runner (the job log only gets counts). The bot's chain restarts this when the schedule goes quiet.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sweep
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUNDLE_KEY: ${{ secrets.BUNDLE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADMIN_ID: ${{ secrets.ADMIN_ID }}
+      TG_API_ID: ${{ secrets.TG_API_ID }}
+      TG_API_HASH: ${{ secrets.TG_API_HASH }}
+      TG_SESSION_STRING: ${{ secrets.TG_AQI_SESSION }}
+      WX_WORK: ${{ github.workspace }}/cache
+      PYTHONWARNINGS: ignore
+    steps:
+      - uses: actions/checkout@v4
+        if: env.TG_SESSION_STRING != ''
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        if: env.TG_SESSION_STRING != ''
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        if: env.TG_SESSION_STRING != ''
+        run: pip install -q telethon==1.46.0 pillow==10.1.0 requests==2.34.2 cryptography==49.0.0
+
+      - name: Restore sweep data
+        if: env.TG_SESSION_STRING != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/aqi
+          key: sweep-${{ github.run_id }}
+          restore-keys: sweep-
+
+      - name: Sweep
+        if: env.TG_SESSION_STRING != ''
+        run: |
+          python run.py --script aqi_fetch.py --send > "$RUNNER_TEMP/sweep.log" 2>&1 || echo "sweep exited with an error"
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("cache/aqi/latest.json")
+          d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+          print(f"stations: {d.get('n_stations', 0)}, seconds: {d.get('seconds', 0)}, stopped early: {bool(d.get('aborted'))}")
+          PY
+
+      - name: Save sweep data
+        if: always() && env.TG_SESSION_STRING != '' && hashFiles('cache/aqi/latest.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: cache/aqi
+          key: sweep-${{ github.run_id }}-${{ github.run_attempt }}
